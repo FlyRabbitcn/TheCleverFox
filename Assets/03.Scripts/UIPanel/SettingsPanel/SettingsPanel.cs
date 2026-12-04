@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 using FlyRabbit.UIFramework;
 using DG.Tweening;
 using UnityEngine.UI;

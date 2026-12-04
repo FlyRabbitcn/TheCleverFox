@@ -1,11 +1,19 @@
 ﻿using FlyRabbit.StateMachine;
 using FlyRabbit.StateMachine.FoxState;
+using NaughtyAttributes;
 using UnityEngine;
 [RequireComponent(typeof(Animator))]
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(CheckGrounded2D))]
 public class Fox : Item
 {
+    #region Inspector Debug
+    [ReadOnly]
+    [BoxGroup("Debug")]
+    public string CurrentState = "";
+    #endregion
+
+
     #region Backing Fields
     private int m_CurrentAnimation;
     #endregion
@@ -43,7 +51,11 @@ public class Fox : Item
     public Dead DeadState { get; private set; }
     public Attack AttackState { get; private set; }
     public InAir InAirState { get; private set; }
-
+    /// <summary>
+    /// 标记是否需要更新Animation
+    /// 用于Bug修复，如果在同一帧内从状态A切换至状态B再切换至状态A，会残留状态B的动画
+    /// </summary>
+    private bool m_NeedUpdateAnimation = false;
     /// <summary>
     /// 当前动画Hash，用于解决Bug，不要用Animator.Play，而是修改此项数值。
     /// Bug:当物体被禁用时Animator.Play会失效，
@@ -56,11 +68,17 @@ public class Fox : Item
         }
         set
         {
-            m_CurrentAnimation = value;
-            if (isActiveAndEnabled)
+            if (m_CurrentAnimation == value)
             {
-                Animator.Play(m_CurrentAnimation);
+                return;
             }
+            m_CurrentAnimation = value;
+            //此方法有Bug，弃用
+            //if (isActiveAndEnabled)
+            //{
+            //    Animator.Play(m_CurrentAnimation);
+            //}
+            m_NeedUpdateAnimation = true;
         }
     }
     /// <summary>动画播放速度</summary>
@@ -100,26 +118,31 @@ public class Fox : Item
     }
     private void OnEnable()
     {
-        //Bug Fixed
+        //Bug 修复用
         Animator.Play(CurrentAnimationHash);
     }
     private void Update()
     {
         m_StateMachine.Update();
-    }
 
+#if UNITY_EDITOR
+        CurrentState = m_StateMachine.CurrentState.GetType().Name;
+#endif
+
+        //Bug 修复用
+        if (m_NeedUpdateAnimation)
+        {
+            m_NeedUpdateAnimation = false;
+            Animator.Play(CurrentAnimationHash);
+        }
+    }
     private void FixedUpdate()
     {
         m_StateMachine.FixedUpdate();
     }
 
 
-    public override void Initialize()
-    {
-        FacingDiraction = 1;
-        transform.localRotation = Quaternion.Euler(Vector3.zero);
-    }
-
+    #region Override Methods
     protected override void OnFreeze()
     {
         m_StateMachine.ChangeState(FrozenState);
@@ -128,7 +151,16 @@ public class Fox : Item
     {
         m_StateMachine.ChangeState(IdleState);
     }
+    public override void OnPoolRelease()
+    {
+        FacingDiraction = 1;
+        transform.localRotation = Quaternion.Euler(Vector3.zero);
+        CurrentAnimationHash = AnimationHash_Idle;
+    }
+    #endregion
+
     #region Public Methods
+
     /// <summary>
     /// 更新动画参数：VerticalState，
     /// 这个参数用来代表玩家当前是在上升还是在下落，
@@ -240,7 +272,7 @@ public class Fox : Item
 
     #region Private Methods
     /// <summary>给这个游戏物体翻面</summary>
-    public void Flip()
+    private void Flip()
     {
         FacingDiraction *= -1;
         transform.Rotate(0f, 180f, 0f);

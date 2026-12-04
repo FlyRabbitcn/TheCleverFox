@@ -1,4 +1,6 @@
 ﻿
+using System.Diagnostics;
+
 namespace FlyRabbit.StateMachine
 {
     public class StateMachine<T> where T : class
@@ -24,6 +26,8 @@ namespace FlyRabbit.StateMachine
             }
             CurrentState = state;
             CurrentState.OnEnter();
+
+            //UnityEngine.Debug.Log("状态切换至:" + CurrentState.GetType().Name);
         }
 
         public void Update()

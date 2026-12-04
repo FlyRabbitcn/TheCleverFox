@@ -1,7 +1,7 @@
 ﻿
 using UnityEngine;
 
-public class Item : MonoBehaviour
+public class Item : MonoBehaviour, IPoolReleaseHandler
 {
     /// <summary>是否被冻结</summary>
     public bool IsFrozen { get; private set; }
@@ -38,10 +38,8 @@ public class Item : MonoBehaviour
     /// <summary>受到攻击时调用</summary>
     /// <param name="attacker">攻击者</param>
     public virtual void OnAttacked(MonoBehaviour attacker) { }
-
-    /// <summary>初始化物体</summary>
-    public virtual void Initialize() { }
-
+    /// <summary>放回对象池时调用</summary>
+    public virtual void OnPoolRelease() { }
     #endregion
 }
 

@@ -51,6 +51,17 @@ namespace FlyRabbit.EventBus
             {
                 public static readonly OnPlayerCollectedGem Instance = new OnPlayerCollectedGem();
             }
+            /// <summary>当关卡结束时</summary>
+            public class OnLevelFinish : IEventMessage
+            {
+                /// <summary>是否成功</summary>
+                public bool IsSuccess;
+
+                public OnLevelFinish(bool isSuccess)
+                {
+                    IsSuccess = isSuccess;
+                }
+            }
         }
     }
 }

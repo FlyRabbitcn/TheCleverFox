@@ -26,12 +26,10 @@ public class Gem : Item
             layerMask = ~((1 << 6) | (1 << 7))
         };
     }
-
-    private void Start()
+    private void OnEnable()
     {
         StartCoroutine(BlingBling());
     }
-
     private void FixedUpdate()
     {
         if (IsFrozen == true)
@@ -43,6 +41,12 @@ public class Gem : Item
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        //如果我已经被冻结则不做响应
+        if (IsFrozen)
+        {
+            return;
+        }
+        //如果不是Player触发则不做响应
         if (collision.gameObject.GetComponent<Fox>() == null)
         {
             return;
@@ -50,9 +54,8 @@ public class Gem : Item
 
         MapManager.Instance.RemoveItem(this);
         AudioManager.PlaySFX(AudioPath.SFX.Collection);
+        EventBus.TriggerEvent<EventMessage.Gameplay.OnPlayerCollectedGem>(EventMessage.Gameplay.OnPlayerCollectedGem.Instance);
     }
-
-
     private IEnumerator BlingBling()
     {
         while (true)

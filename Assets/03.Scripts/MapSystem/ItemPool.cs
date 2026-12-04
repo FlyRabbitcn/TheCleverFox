@@ -53,7 +53,7 @@ public static class ItemPool
             GameObject.Destroy(item.gameObject);
             return;
         }
-
+        (item as IPoolReleaseHandler)?.OnPoolRelease();
         item.gameObject.SetActive(false);
         item.transform.SetParent(m_Root);
         m_Pools[key].Enqueue(item);

@@ -28,6 +28,8 @@ public static class AudioPath
         public const string AttackMiss1 = "Assets/05.Audios/SFX/Attack-Miss1.wav";
         public const string AttackMiss2 = "Assets/05.Audios/SFX/Attack-Miss2.wav";
 
+        public const string Victory = "Assets/05.Audios/SFX/Victory.wav";
+
         /// <summary>获得一个随机跳跃音效地址</summary>
         public static string GetRandomJumpPath()
         {

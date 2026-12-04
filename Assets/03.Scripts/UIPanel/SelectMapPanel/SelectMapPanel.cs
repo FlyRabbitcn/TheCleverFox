@@ -176,6 +176,7 @@ public class SelectMapPanel : UIPanel
     private void OnBackButtonClick()
     {
         CloseSelf();
+        m_OpenData.OnBackCallBack?.Invoke();
     }
 
 
@@ -200,7 +201,7 @@ public class SelectMapPanel : UIPanel
             m_MapViewerPool.Release(SelectedMapViewer);
             SelectedMapViewer = null;
         }
-        PopupMessageOpenData openData = new PopupMessageOpenData(message,false, ConfirmCallback);
+        PopupMessageOpenData openData = new PopupMessageOpenData(message, false, ConfirmCallback);
 
         UIManager.OpenPanel<PopupMessagePanel>(openData);
     }

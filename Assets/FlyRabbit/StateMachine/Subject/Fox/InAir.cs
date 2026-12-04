@@ -21,7 +21,7 @@
         }
         public override void FixedUpdate()
         {
-            //如果玩家落地了切换状态
+            //如果玩家落地了切换至Idle状态
             if (StateMachine.Owner.CheckGrounded2D.Grounded == true)
             {
                 StateMachine.ChangeState(StateMachine.Owner.IdleState);

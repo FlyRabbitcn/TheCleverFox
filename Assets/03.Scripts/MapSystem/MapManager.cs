@@ -39,6 +39,7 @@ public class MapManager : MonoBehaviour
     public readonly float CellSize = 1f;
 
     private MapGrid m_MapGrid;
+    /// <summary>存储了地图中的所有Item</summary>
     private Item[,] m_MapData;
     /// <summary>地图格子可见性计数</summary>
     private int m_MapGridVisibleCount;
@@ -150,7 +151,7 @@ public class MapManager : MonoBehaviour
         {
             for (int j = 0; j < m_MapData.GetLength(1); j++)
             {
-                if (m_MapData[i, j] == gameObject)
+                if (m_MapData[i, j] == item)
                 {
                     RemoveItem(i, j);
                     return;
@@ -274,6 +275,22 @@ public class MapManager : MonoBehaviour
         foreach (var item in mapElements)
         {
             PlaceItem(item.X, item.Y, item.Name);
+        }
+    }
+
+    /// <summary>
+    /// 设置地图中所有 Item 的冻结状态
+    /// </summary>
+    /// <param name="isFrozen">是否冻结</param>
+    public void SetAllItemsFrozen(bool isFrozen)
+    {
+        foreach (Item item in m_MapData)
+        {
+            if (item == null)
+            {
+                continue;
+            }
+            item.SetFrozen(isFrozen);
         }
     }
     #endregion

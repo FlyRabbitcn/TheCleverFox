@@ -1,11 +1,17 @@
-﻿using System.Collections;
+﻿using NaughtyAttributes;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 [RequireComponent(typeof(Collider2D))]
 public class CheckGrounded2D : MonoBehaviour
 {
     [SerializeField]
-    [Range(0,90)]
+    [ReadOnly]
+    private bool m_Grounded = false;
+
+
+    [SerializeField]
+    [Range(0, 90)]
     private float m_MaxGroundAngle = 45f;//多少度以下的斜坡会被视作地面
 
     private float m_MaxGroundAngleCos;
@@ -15,7 +21,7 @@ public class CheckGrounded2D : MonoBehaviour
     /// <summary>
     /// 接触地面吗？
     /// </summary>
-    public bool Grounded { get; private set; }
+    public bool Grounded { get => m_Grounded; private set => m_Grounded = value; }
     private void Check(Collision2D collision)
     {
         Vector3 normal = Vector2.zero;
